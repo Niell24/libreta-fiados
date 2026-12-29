@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Libreta de fiados</title>
+<meta name="description" content="Anota quién te debe, registra abonos y comparte comprobantes por WhatsApp.">
+<meta name="theme-color" content="#0a2f5c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Outfit;src:url(outfit.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--bg:#fff;--page:#e3f0f7;--ink:#08283f;--soft:#e3f0f7;--mut:#45637a;--line:#bdd5e3;--red:#6330c9;--field:#0a3d6b;--sea:#0b7285}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Outfit,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,.num{font-stretch:112%;font-weight:800;line-height:1.05}
+button,input,select{font:inherit;color:inherit}
+button,.btn{min-height:46px;padding:0 18px;border:2px solid var(--ink);background:none;border-radius:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+.main{background:var(--sea);border-color:var(--sea);color:#fff}
+.link{border:0;padding:0 8px;min-height:44px;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+header{background:var(--field) linear-gradient(115deg,#0a2f5c,#0b6a8c);color:#fff;position:relative;overflow:hidden}header .wrap{position:relative}header svg{position:absolute;inset:auto 0 0;width:100%;height:75%}
+header :focus-visible{outline-color:#fff}
+header .wrap{padding-block:14px 44px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:19px;overflow-wrap:anywhere}
+.sum{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-top:14px}
+.sum .num{font-size:clamp(40px,8.5vw,84px);letter-spacing:-.02em;overflow-wrap:anywhere}
+.sum button{background:#a5ecf5;color:#08283f;border-color:#a5ecf5;min-height:54px;font-size:18px}
+.note{padding:10px 0;color:var(--mut)}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);padding-block:24px 90px;align-items:start}
+.tools{display:grid;gap:10px;margin-bottom:8px}
+input,select{width:100%;min-height:48px;padding:0 12px;border:2px solid var(--line);border-radius:14px;background:var(--bg);font-size:16px}
+input:focus,select:focus{border-color:var(--ink);outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:0;background:#fff;border-radius:99px;min-height:44px;padding:0 14px;font-size:15px}
+.chips [aria-pressed=true]{background:var(--field);color:var(--bg)}
+.row{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 14px;margin-top:8px;background:#fff;border-radius:16px;cursor:pointer}.row>span:nth-child(2){flex:1}.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#c5e6f0;color:#0a3d6b;font-weight:700}
+.row:focus-visible{outline:3px solid var(--red)}
+.row:hover{background:#f3fafd}.row[aria-current=true]{box-shadow:inset 0 0 0 2px var(--sea)}
+.row b{display:block;font-size:17px;overflow-wrap:anywhere}
+small{font-size:14px;color:var(--mut);display:block}
+.late{color:var(--red);font-weight:700}
+.amt{font-weight:800;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{padding:36px 0;max-width:46ch}.empty h2{font-size:32px;margin-bottom:10px}
+#det{background:#fff;border-radius:24px;padding:clamp(18px,3vw,32px)}
+#det h2{font-size:clamp(28px,4vw,38px);overflow-wrap:anywhere}
+#det .big{font-size:clamp(38px,6vw,60px);margin:18px 0 4px;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 28px}
+.mov{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 0 6px;border-top:1px solid var(--line)}
+.mov b{overflow-wrap:anywhere}.mov .ops{grid-column:1/-1;margin-left:-8px}
+.ops button{font-size:15px}
+#back{display:none}
+dialog{border:0;padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink);border-radius:14px}
+dialog::backdrop{background:#08283fb3}
+dialog h2{font-size:28px;margin-bottom:16px}
+form{display:grid;gap:14px}label{display:grid;gap:5px;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:var(--red);font-weight:700}
+#rimg{display:block;width:100%;max-width:340px;margin:0 auto 16px;border:1px solid var(--line)}
+#rec .foot>*{flex:1 1 180px}#rec .wa{flex-basis:100%;min-height:54px;font-size:18px;background:#0b7285;border-color:#0b7285;color:#fff}
+#rec p{margin-top:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:14px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 32px);min-height:48px}
+@media(max-width:760px){.cols{display:block}#det{display:none}.ver #det{display:block}.ver #lista,.ver .sum{display:none}#back{display:inline-flex;margin:-6px 0 10px -8px}.ver header .wrap{padding-bottom:14px}.sum button{width:100%}.acts>*{flex:1 1 130px}}
+@media(max-width:400px){.two{grid-template-columns:minmax(0,1fr)}}
+.copia{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;display:grid;gap:10px}.copia .chips button{background:var(--soft)}#note .link{color:var(--ink)}#imp{background:var(--soft);border-radius:14px;padding:14px;display:grid;gap:10px}
+</style></head><body>
+<header><svg viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><path fill="#1597b3" opacity=".35" d="M0 120C200 40 380 60 600 110S1000 170 1200 60V200H0Z"/><path fill="#0a4f7a" opacity=".6" d="M0 165C240 100 420 150 640 150S1020 80 1200 130V200H0Z"/><path fill="#e3f0f7" d="M0 190C260 165 480 198 700 186S1050 172 1200 188V201H0Z"/></svg><div class="wrap">
+<div class="top"><h1 id="neg">Libreta de fiados</h1><span><button class="link" id="inst" hidden>Instalar</button><button class="link" id="aj" hidden>Ajustes</button></span></div>
+<div class="sum" id="sum" hidden><div><p>Te deben</p><p class="num" id="tot"></p><p id="res"></p></div><button id="nueva">Anotar deuda</button></div>
+</div></header>
+<div class="wrap"><p class="note" id="note" role="status">Cargando tu libreta…</p>
+<main class="cols" id="app" hidden>
+<section id="lista"><div class="tools"><input id="q" type="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar cliente"><div class="chips" id="chips"></div></div><div id="rows"></div></section>
+<section id="det"></section></main></div>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><form id="form" novalidate></form><div class="copia" id="copia" hidden><h3>Copia de seguridad</h3><small id="cinfo"></small><div class="chips"><button type="button" id="cg">Guardar copia</button><button type="button" id="cc">Cargar una copia</button></div><input type="file" id="cf" accept=".txt,.json,text/plain,application/json" aria-label="Archivo de la copia" hidden><div id="imp" role="status" hidden></div></div></dialog>
+<dialog id="rec" aria-labelledby="rt"><h2 id="rt">Comprobante</h2><img id="rimg" alt=""><div class="foot"><button class="wa" id="comp" hidden>Compartir imagen</button><a class="btn" id="wa" target="_blank" rel="noopener">Enviar texto por WhatsApp</a><button id="png">Guardar imagen</button><button id="copy">Copiar texto</button><button id="rx">Cerrar</button></div><p><small id="rh"></small></p></dialog>
+<div id="toast" role="status" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// código: nombre, prefijo de WhatsApp, moneda, decimales, dígitos del celular local
+const P={AR:['Argentina','549','ARS',2,10],BO:['Bolivia','591','BOB',2,8],CL:['Chile','56','CLP',0,9],CO:['Colombia','57','COP',0,10],CR:['Costa Rica','506','CRC',0,8],CU:['Cuba','53','CUP',2,8],EC:['Ecuador','593','USD',2,9],SV:['El Salvador','503','USD',2,8],ES:['España','34','EUR',2,9],US:['Estados Unidos','1','USD',2,10],GT:['Guatemala','502','GTQ',2,8],HN:['Honduras','504','HNL',2,8],MX:['México','52','MXN',2,10],NI:['Nicaragua','505','NIO',2,8],PA:['Panamá','507','USD',2,8],PY:['Paraguay','595','PYG',0,9],PE:['Perú','51','PEN',2,9],DO:['República Dominicana','1','DOP',2,10],UY:['Uruguay','598','UYU',2,8],VE:['Venezuela','58','USD',2,10]};
+const S={cli:null,f:'todos',q:'',form:null,rec:null};
+let conf=null,C=new Map,M=new Map,ready=false,undo;
+// Todo vive en este dispositivo, en localStorage. Se relee antes de cada cambio por si hay otra pestaña abierta.
+const K='libreta-fiados-v1',leer=()=>JSON.parse(localStorage.getItem(K)||'{}');
+const guardar=fn=>{const d=leer();d.cambios=(d.cambios||0)+1;fn(d);localStorage.setItem(K,JSON.stringify(d))};
+const col=x=>({doc:(id=crypto.randomUUID())=>({id,set:async o=>guardar(d=>{(d[x]??={})[id]=o}),delete:async()=>guardar(d=>{if(d[x])delete d[x][id]})})});
+const cargar=()=>{const d=leer(),map=o=>new Map(Object.entries(o||{}).map(([id,v])=>[id,{...v,id}]));conf=d.config?.negocio||null;C=map(d.clientes);M=map(d.movs)};
+const pais=()=>P[conf?.pais]||P.MX;
+const money=c=>new Intl.NumberFormat('es-'+(conf?.pais||'MX'),{style:'currency',currency:pais()[2],currencyDisplay:'narrowSymbol',minimumFractionDigits:pais()[3],maximumFractionDigits:pais()[3]}).format(c/100);
+// Los montos se guardan en centésimas enteras. Acepta 50.000 / 50,000 / 1.500,50 / 1,500.50
+const parse=t=>{t=String(t).replace(/[^\d.,]/g,'');if(!/\d/.test(t))return 0;const m=t.match(/[.,](\d{1,2})$/);if(m)return Math.round((+t.slice(0,m.index).replace(/\D/g,'')+ +('0.'+m[1]))*100);return +t.replace(/\D/g,'')*100};
+const plain=c=>pais()[3]?(c/100).toFixed(2):String(Math.round(c/100));
+const iso=(d=new Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fecha=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'})};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim().replace(/\s+/g,' ');
+const tel=t=>{t=String(t||'').trim();let d=t.replace(/\D/g,'');if(!d)return'';if(t[0]==='+')return d;if(d.startsWith('00'))return d.slice(2);const[,p,,,n]=pais();if(d.length>n&&d.startsWith(p))return d;return p+d.replace(/^0+/,'')};
+const movs=id=>[...M.values()].filter(m=>m.cli===id).sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.n-b.n);
+// Los abonos cubren primero las deudas más antiguas
+const cuenta=id=>{const l=movs(id);let ab=0,saldo=0,venc=0,next='';for(const m of l){if(m.tipo==='abono'){ab+=m.monto;saldo-=m.monto}else saldo+=m.monto}
+ const resta={};for(const m of l)if(m.tipo==='deuda'){const u=Math.min(ab,m.monto);ab-=u;const r=resta[m.id]=m.monto-u;if(r&&m.vence){if(m.vence<iso())venc+=r;else if(!next||m.vence<next)next=m.vence}}return{l,saldo,venc,next,resta}};
+const num=n=>String(n).padStart(4,'0');
+const put=async(x,o)=>{const{id,...d}=o;await col(x).doc(id).set(d);(x==='movs'?M:C).set(id,o)};
+const fallo=e=>e?.name==='QuotaExceededError'?'No queda espacio en este celular para guardar.':'No se pudo guardar en este celular. Intenta otra vez.';
+let tt;const toast=(t,fn)=>{clearTimeout(tt);const b=$('toast');b.textContent=t;undo=fn;if(fn){const k=document.createElement('button');k.className='link';k.textContent='Deshacer';k.onclick=async()=>{b.hidden=true;try{await fn();draw()}catch(e){toast(fallo(e))}};b.append(k)}b.hidden=false;tt=setTimeout(()=>b.hidden=true,fn?9000:4000)};
+
+function draw(){
+ recordar();
+ if(!conf){if(ready){$('app').hidden=$('sum').hidden=$('aj').hidden=true;if(!S.form)abrir('ajustes')}return}
+ $('app').hidden=$('sum').hidden=$('aj').hidden=false;$('neg').textContent=conf.nombre;
+ const all=[...C.values()].map(c=>({...c,...cuenta(c.id)}));
+ const deb=all.filter(c=>c.saldo>0),v=deb.filter(c=>c.venc>0);
+ $('tot').textContent=money(deb.reduce((a,c)=>a+c.saldo,0));
+ $('res').textContent=deb.length?`${deb.length} ${deb.length===1?'persona':'personas'}${v.length?' · '+money(v.reduce((a,c)=>a+c.venc,0))+' vencido':' · nada vencido'}`:'Nadie te debe por ahora';
+ $('chips').innerHTML=[['todos','Todos',all],['deben','Deben',deb],['vencidos','Vencidos',v],['paz','Al día',all.filter(c=>c.saldo<=0)]].map(([k,t,l])=>`<button data-f="${k}" aria-pressed="${S.f===k}">${t} ${l.length}</button>`).join('');
+ const q=norm(S.q),qd=S.q.replace(/\D/g,'');
+ const list=all.filter(c=>(S.f==='todos'||(S.f==='deben'?c.saldo>0:S.f==='vencidos'?c.saldo>0&&c.venc>0:c.saldo<=0))&&(!q||norm(c.nombre).includes(q)||(qd&&String(c.tel||'').replace(/\D/g,'').includes(qd)))).sort((a,b)=>b.saldo-a.saldo||a.nombre.localeCompare(b.nombre,'es'));
+ if(S.cli&&!C.has(S.cli))S.cli=null;
+ const cur=S.cli||(innerWidth>760?list[0]?.id:null);
+ $('rows').innerHTML=list.map(c=>`<button class="row" data-c="${esc(c.id)}" aria-current="${c.id===cur}"><span class="av" aria-hidden="true">${esc(c.nombre.split(' ').slice(0,2).map(p=>[...p][0]||'').join('').toUpperCase())}</span><span><b>${esc(c.nombre)}</b>${estado(c)}</span><span class="amt">${esc(money(Math.max(0,c.saldo)))}</span></button>`).join('')||(all.length?'<p class="empty">Ningún cliente coincide con esta búsqueda.</p>':'<div class="empty"><h2>Tu libreta está vacía</h2><p>Toca «Anotar deuda», escribe quién te debe y cuánto. Al guardar, el comprobante queda listo para enviar.</p></div>');
+ document.body.classList.toggle('ver',!!S.cli);
+ $('det').hidden=!cur;$('det').innerHTML=cur?detalle(all.find(c=>c.id===cur)):'';
+}
+const ir=c=>{history[history.state?.c?'replaceState':'pushState']({c},'');S.cli=c};
+addEventListener('popstate',()=>{S.cli=history.state?.c||null;draw()});
+const estado=c=>c.saldo<=0?`<small>${c.saldo<0?'A favor: '+esc(money(-c.saldo)):'Al día'}</small>`:c.venc?`<small class="late">Vencido: ${esc(money(c.venc))}</small>`:c.next?`<small>Vence el ${fecha(c.next)}</small>`:'<small>Sin fecha límite</small>';
+const detalle=c=>`<button class="link" id="back" data-a="volver">Volver a la lista</button><h2>${esc(c.nombre)}</h2><p>${c.tel?esc(c.tel):'Sin teléfono'} <button class="link" data-a="editar" data-c="${esc(c.id)}">Editar</button></p>
+<p class="num big">${esc(money(Math.max(0,c.saldo)))}</p>${estado(c)}
+<div class="acts"><button class="main" data-a="estado" data-c="${esc(c.id)}">Enviar cuenta</button><button data-a="abono" data-c="${esc(c.id)}" ${c.saldo>0?'':'disabled'}>Anotar abono</button><button data-a="deuda" data-c="${esc(c.id)}">Otra deuda</button></div>
+<h3>Movimientos</h3>${[...c.l].reverse().map(m=>`<div class="mov"><div><b>${esc(m.concepto||(m.tipo==='abono'?'Abono':'Deuda'))}</b><small>${m.tipo==='abono'?'Abono':'Deuda'} del ${fecha(m.fecha)}${m.tipo==='deuda'?(c.resta[m.id]?m.vence?m.vence<iso()?` · <span class="late">venció el ${fecha(m.vence)}</span>`:' · vence el '+fecha(m.vence):'':' · pagada'):''}</small></div><span class="amt">${m.tipo==='abono'?'− ':'+ '}${esc(money(m.monto))}</span><div class="ops"><button class="link" data-a="recibo" data-m="${esc(m.id)}">Comprobante</button><button class="link" data-a="mov" data-m="${esc(m.id)}">Editar</button><button class="link" data-a="borrar" data-m="${esc(m.id)}">Borrar</button></div></div>`).join('')||'<p class="note">Todavía no hay movimientos.</p>'}`;
+
+const inp=(k,l,v='',x='')=>`<label for="f-${k}">${l}<input id="f-${k}" value="${esc(v)}" autocomplete="off" ${x}></label>`;
+function abrir(kind,id,vals){
+ S.form={kind,id};const m=M.get(id),c=C.get(id)||C.get(m?.cli),tipo=m?.tipo||kind;let t,h;
+ const plata=inp('monto','Monto',m?plain(m.monto):'','inputmode="decimal" placeholder="0"')+'<small id="f-ver"></small>';
+ if(kind==='ajustes'){t=conf?'Ajustes':'Empieza tu libreta';const r=conf?.pais||(navigator.language.split('-')[1]||'').toUpperCase();
+  h=(conf?'':'<p>Estos datos salen en tus comprobantes.</p>')+inp('nombre','Tu nombre o el de tu negocio',conf?.nombre,'maxlength="60"')+inp('tel','Tu teléfono (opcional)',conf?.tel,'type="tel" maxlength="25"')+`<label for="f-pais">País y moneda<select id="f-pais"><option value="">Elige tu país</option>${Object.entries(P).map(([k,p])=>`<option value="${k}" ${k===r?'selected':''}>${p[0]} (${p[2]})</option>`).join('')}</select></label>`}
+ else if(kind==='editar'){t='Editar cliente';h=inp('nombre','Nombre',c.nombre,'maxlength="60"')+inp('tel','WhatsApp',c.tel,'type="tel" maxlength="25"')}
+ else{t=m?'Editar '+tipo:kind==='abono'?'Abono de '+c.nombre:c?'Deuda de '+c.nombre:'Anotar deuda';
+  h=(c?'':inp('nombre','¿Quién te debe?','','list="f-gente" maxlength="60"')+`<datalist id="f-gente">${[...C.values()].map(x=>`<option value="${esc(x.nombre)}">`).join('')}</datalist>`+inp('tel','WhatsApp (opcional)','',`type="tel" maxlength="25" placeholder="+${pais()[1]}"`))+plata
+  +(tipo==='abono'&&!m?`<small>Debe ${esc(money(cuenta(c.id).saldo))}. <button type="button" class="link" id="f-todo">Pagó todo</button></small>`:'')
+  +inp('concepto',tipo==='abono'?'Nota (opcional)':'¿Qué se llevó o por qué debe?',m?.concepto,'maxlength="120"')
+  +`<div class="two">${inp('fecha','Fecha',m?.fecha||iso(),'type="date"')}${tipo==='deuda'?inp('vence','Paga antes de (opcional)',m?.vence,'type="date"'):''}</div>`}
+ $('dt').textContent=t;$('form').innerHTML=h+`<p class="err" id="f-err" role="alert" hidden></p><div class="foot">${kind==='editar'?'<button type="button" class="link" id="f-del">Borrar cliente</button>':''}${conf?'<button type="button" id="f-no">Cancelar</button>':''}<button class="main" id="f-ok">Guardar</button></div>`;
+ $('copia').hidden=kind!=='ajustes';$('cg').hidden=!conf;$('imp').hidden=true;if(kind==='ajustes'){const d=leer();$('cinfo').textContent=conf?(d.copia?'Última copia: '+fecha(d.copia)+'.':'Todavía no has guardado ninguna copia.')+' Tus datos están solo en este celular.':'¿Ya tienes una libreta? Carga aquí tu archivo de copia.'}
+ if(vals)for(const[k,v]of Object.entries(vals))if($(k))$(k).value=v;
+ ver();if(!$('dlg').open)$('dlg').showModal();
+}
+const ver=()=>{const e=$('f-monto');if(e){const v=parse(e.value);$('f-ver').textContent=v?money(v):''}};
+const cerrar=()=>{S.form=null;$('dlg').close()};
+$('dlg').addEventListener('cancel',e=>{if(!conf)e.preventDefault();else S.form=null});
+$('dlg').addEventListener('close',()=>{S.form=null;if(!conf)abrir('ajustes')});
+$('form').addEventListener('input',ver);
+$('form').addEventListener('click',async e=>{const id=e.target.id;
+ if(id==='f-no')cerrar();
+ if(id==='f-todo'){$('f-monto').value=plain(cuenta(S.form.id).saldo);ver()}
+ if(id==='f-del'){const c=C.get(S.form.id),l=movs(c.id);e.target.disabled=true;try{await Promise.all(l.map(m=>col('movs').doc(m.id).delete()));await col('clientes').doc(c.id).delete();l.forEach(m=>M.delete(m.id));C.delete(c.id);S.cli=null;history.replaceState(null,'');cerrar();draw();toast('Cliente borrado.',async()=>{await put('clientes',c);await Promise.all(l.map(m=>put('movs',m)))})}catch(x){err(fallo(x));e.target.disabled=false}}
+});
+const err=t=>{$('f-err').textContent=t;$('f-err').hidden=false};
+$('form').addEventListener('submit',async e=>{e.preventDefault();const{kind,id}=S.form,g=k=>$('f-'+k)?.value.trim()||'';
+ if(!ready)return err('Tu libreta todavía está cargando. Intenta en unos segundos.');
+ const m0=M.get(id),nombre=g('nombre').replace(/\s+/g,' ');
+ if($('f-nombre')&&!nombre)return err('Escribe el nombre.');
+ if(kind==='ajustes'&&!g('pais'))return err('Elige tu país para usar la moneda correcta.');
+ const monto=parse(g('monto')),tipo=m0?.tipo||kind;
+ if($('f-monto')){if(!monto)return err('Escribe un monto mayor que cero.');if(monto>1e14)return err('El monto es demasiado grande.');if(!g('fecha'))return err('Elige la fecha.');if(g('vence')&&g('vence')<g('fecha'))return err('La fecha límite no puede ser anterior a la fecha de la deuda.')}
+ if(tipo==='abono'){const s=cuenta(m0?.cli||id).saldo+(m0?.monto||0);if(monto>s)return err('El abono supera lo que debe: '+money(s)+'.')}
+ if(kind==='editar'&&[...C.values()].some(x=>x.id!==id&&norm(x.nombre)===norm(nombre)))return err('Ya tienes otro cliente con ese nombre.');
+ $('f-ok').disabled=true;let r;
+ try{
+  if(kind==='ajustes'){const n={nombre,tel:g('tel'),pais:g('pais')};await col('config').doc('negocio').set(n);conf=n}
+  else if(kind==='editar')await put('clientes',{...C.get(id),nombre,tel:g('tel')});
+  else{let c=C.get(m0?.cli||id)||[...C.values()].find(x=>norm(x.nombre)===norm(nombre));
+   if(!c)await put('clientes',c={id:col('clientes').doc().id,nombre,tel:g('tel'),creado:Date.now()});
+   else if(g('tel')&&g('tel')!==c.tel)await put('clientes',c={...c,tel:g('tel')});
+   const m={id:m0?.id||col('movs').doc().id,cli:c.id,tipo,monto,concepto:g('concepto'),fecha:g('fecha'),vence:g('vence'),n:m0?.n||Math.max(0,...[...M.values()].map(x=>x.n))+1};
+   await put('movs',m);if(!m0){r=m.id;ir(c.id)}}
+  cerrar();draw();if(r)recibo({m:r});else toast('Guardado.');
+ }catch(x){err(fallo(x));if($('f-ok'))$('f-ok').disabled=false}
+});
+
+// ---- comprobante: una sola descripción, dos salidas (texto e imagen)
+const datos=r=>{const m=M.get(r.m),c=C.get(m?.cli||r.c);if(!c)return;const k=cuenta(c.id),saldo=Math.max(0,k.saldo);
+ return{c,saldo,late:k.venc,titulo:m?(m.tipo==='abono'?'Comprobante de abono':'Comprobante de deuda'):'Estado de cuenta',n:m?'N.º '+num(m.n):'',monto:m?m.monto:saldo,rot:m?(m.tipo==='abono'?'Abono recibido':'Monto de la deuda'):'Saldo pendiente',
+ filas:[['Cliente',c.nombre],['Fecha',fecha(m?m.fecha:iso())],...(m?[...(m.concepto?[[m.tipo==='abono'?'Nota':'Concepto',m.concepto]]:[]),...(m.vence?[['Pagar antes de',fecha(m.vence)]]:[]),['Saldo total al '+fecha(iso()),money(saldo)]]:k.venc?[['Vencido',money(k.venc)]]:[])],
+ movs:m?[]:k.l.slice(-12),mas:m?0:Math.max(0,k.l.length-12)}};
+const linea=m=>[fecha(m.fecha)+' · '+(m.concepto||(m.tipo==='abono'?'Abono':'Deuda')),(m.tipo==='abono'?'− ':'+ ')+money(m.monto)];
+const texto=d=>[`*${d.titulo}${d.n?' '+d.n:''}*`,conf.nombre,'',`*${d.rot}: ${money(d.monto)}*`,...d.filas.map(([a,b])=>a+': '+b),...(d.movs.length?['','Movimientos:',...(d.mas?[`(${d.mas} anteriores no se muestran)`]:[]),...d.movs.map(m=>linea(m).join('  '))]:[]),'',(d.saldo?'Gracias por tu confianza.':'Cuenta al día. ¡Gracias por tu pago!')+(conf.tel?' Contacto: '+conf.tel:'')].join('\n');
+function pintar(d){const cv=document.createElement('canvas'),W=1080,x=cv.getContext('2d'),F='Outfit,Arial,sans-serif';cv.width=W;
+ const go=on=>{let y=0;const f=(w,s,c)=>{x.font=`${w} ${s}px ${F}`;x.fillStyle=c};
+  const wrap=(t,w)=>{const o=[];let l='';for(let p of String(t).split(' ')){while(x.measureText(p).width>w){let i=p.length;while(i>1&&x.measureText(p.slice(0,i)).width>w)i--;if(l){o.push(l);l=''}o.push(p.slice(0,i));p=p.slice(i)}const n=l?l+' '+p:p;if(x.measureText(n).width>w){o.push(l);l=p}else l=n}if(l)o.push(l);return o};
+  const put=(t,s,w=W-144,X=72)=>{for(const l of wrap(t,w)){y+=s*1.2;if(on)x.fillText(l,X,y)}};
+  f(800,54,'#fff');const nl=wrap(conf.nombre,W-144).length,hh=nl*65+158;if(on){x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);const g=x.createLinearGradient(0,0,W,hh);g.addColorStop(0,'#0a2f5c');g.addColorStop(1,'#0b6a8c');x.fillStyle=g;x.fillRect(0,0,W,hh)}
+  y=36;f(800,54,'#fff');put(conf.nombre,54);y+=8;f(500,36,'#fff');put(d.titulo+(d.n?'  '+d.n:''),36);
+  y=hh+34;f(500,34,'#45637a');put(d.rot,34);let s=112;do{f(800,s,'#08283f');s-=4}while(x.measureText(money(d.monto)).width>W-144&&s>30);y+=s*1.12;if(on)x.fillText(money(d.monto),72,y);y+=44;
+  const par=(a,b,wa,strong)=>{if(on){x.fillStyle='#bdd5e3';x.fillRect(72,y,W-144,2)}y+=16;const y0=y;f(500,32,'#45637a');put(a,32,wa);const y1=y;y=y0;f(strong?800:600,34,'#08283f');for(const l of wrap(b,W-144-wa-24)){y+=41;if(on){x.textAlign='right';x.fillText(l,W-72,y);x.textAlign='left'}}y=Math.max(y,y1)+20};
+  d.filas.forEach(([a,b])=>par(a,b,340,/^Saldo|^Vencido/.test(a)));
+  if(d.movs.length){y+=26;f(800,38,'#08283f');put('Movimientos',38);if(d.mas){f(500,30,'#45637a');put(d.mas+' anteriores no se muestran',30)}y+=16;d.movs.forEach(m=>par(...linea(m),570))}
+  if(on){x.fillStyle='#1597b3';x.fillRect(72,y,W-144,6)}y+=24;f(500,30,'#45637a');put((conf.tel?'Contacto: '+conf.tel+'. ':'')+'Comprobante informativo, no es una factura.',30);return y+48};
+ cv.height=Math.ceil(go(false));go(true);return cv}
+let blob;
+const puede=(type,n)=>{try{return!!navigator.canShare?.({files:[new File(['x'],n,{type})]})}catch{return false}};
+const bajar=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+async function recibo(r){const d=datos(r);if(!d)return;S.rec=r;blob=null;$('rt').textContent=d.titulo;
+ try{await Promise.race([Promise.all([500,600,800].map(w=>document.fonts.load(w+' 40px Outfit'))),new Promise(k=>setTimeout(k,1500))])}catch{}
+ const cv=pintar(d),t=texto(d),p=tel(d.c.tel);$('rimg').src=cv.toDataURL('image/png');$('rimg').alt=t;cv.toBlob(b=>blob=b,'image/png');
+ $('wa').href='https://wa.me/'+p+'?text='+encodeURIComponent(t);$('comp').hidden=!puede('image/png','a.png');$('png').className=$('comp').hidden?'main':'';
+ $('rh').textContent=(p?`El texto abre directo el chat de ${d.c.nombre}.`:'Sin teléfono guardado: WhatsApp te dejará elegir el contacto.')+($('comp').hidden?' Para mandar la imagen, guárdala y adjúntala en el chat.':' «Compartir imagen» te deja elegir WhatsApp y el contacto.');
+ if(!$('rec').open)$('rec').showModal()}
+$('rec').addEventListener('close',()=>S.rec=null);$('rx').onclick=()=>$('rec').close();
+const aviso=t=>$('rh').textContent=t;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('rimg').alt);aviso('Texto copiado.')}catch{aviso('No se pudo copiar en este dispositivo.')}};
+const nombreImg=()=>{const d=datos(S.rec);return`comprobante-${norm(d.c.nombre).replace(/[^a-z0-9]+/g,'-')||'cliente'}${d.n?'-'+d.n.slice(4):''}.png`};
+$('png').onclick=()=>{if(blob){bajar(blob,nombreImg());aviso('Imagen guardada en tus descargas.')}};
+$('comp').onclick=async()=>{if(!blob)return;try{await navigator.share({files:[new File([blob],nombreImg(),{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')aviso('No se pudo compartir. Usa «Guardar imagen» y adjúntala en el chat.')}};
+
+// ---- copia de seguridad (archivo .txt con JSON, porque el celular no deja compartir .json)
+function recordar(){const d=leer(),n=d.cambios||0,dias=d.copia?(new Date(iso())-new Date(d.copia))/864e5:0,el=$('note');el.hidden=!(conf&&n&&(n>=15||dias>=7));if(!el.hidden){el.innerHTML='Tienes cambios sin copia de seguridad. <button class="link" id="nc">Guardar copia</button>';$('nc').onclick=copiar}}
+async function copiar(){const d=leer(),t=JSON.stringify({app:'libreta-fiados',v:1,fecha:iso(),config:d.config,clientes:d.clientes||{},movs:d.movs||{}}),n=`libreta-copia-${iso()}.txt`,f=new File([t],n,{type:'text/plain'});
+ let aviso='Copia lista. Guárdala fuera de este celular.';
+ try{if(puede('text/plain','a.txt'))await navigator.share({files:[f]});else{bajar(f,n);aviso='Copia guardada en tus descargas.'}}catch(e){if(e.name==='AbortError')return;bajar(f,n);aviso='Copia guardada en tus descargas.'}
+ try{guardar(x=>{x.copia=iso();x.cambios=0})}catch{}
+ if($('dlg').open&&conf)cerrar();draw();toast(aviso)}
+$('cg').onclick=copiar;$('cc').onclick=()=>$('cf').click();
+const dia=/^\d{4}-\d{2}-\d{2}$/;
+function validar(t){const d=JSON.parse(t.replace(/^\uFEFF/,''));const n=d.config?.negocio;if(d.app!=='libreta-fiados'||!n?.nombre||!P[n.pais])throw 0;const T=x=>String(x??'').slice(0,120),o={config:{negocio:{nombre:T(n.nombre),tel:T(n.tel),pais:n.pais}},clientes:{},movs:{}};
+ for(const[i,c]of Object.entries(d.clientes)){if(!c.nombre)throw 0;o.clientes[i]={nombre:T(c.nombre),tel:T(c.tel),creado:+c.creado||0}}
+ for(const[i,m]of Object.entries(d.movs)){if(!Object.hasOwn(o.clientes,m.cli)||!['deuda','abono'].includes(m.tipo)||!Number.isSafeInteger(m.monto)||m.monto<=0||!dia.test(m.fecha)||(m.vence&&!dia.test(m.vence))||!Number.isSafeInteger(m.n))throw 0;o.movs[i]={cli:m.cli,tipo:m.tipo,monto:m.monto,concepto:T(m.concepto),fecha:m.fecha,vence:m.vence||'',n:m.n}}return o}
+$('cf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const b=$('imp');b.hidden=false;let o;
+ try{o=validar(await f.text())}catch{b.textContent='Este archivo no es una copia de la libreta o está dañado. No se cambió nada.';return}
+ const poner=()=>{const antes=localStorage.getItem(K);try{localStorage.setItem(K,JSON.stringify({...o,copia:iso(),cambios:0}))}catch(x){b.textContent=fallo(x);return}
+  cargar();S.cli=null;cerrar();draw();toast('Copia cargada.',antes&&conf?async()=>{localStorage.setItem(K,antes);cargar()}:null)};
+ if(!C.size&&!M.size)return poner();
+ b.innerHTML='<p></p><button type="button" class="main">Reemplazar mis datos</button>';b.firstChild.textContent=`La copia tiene ${Object.keys(o.clientes).length} clientes y ${Object.keys(o.movs).length} movimientos. Reemplazará los ${C.size} clientes y ${M.size} movimientos que tienes ahora.`;b.lastChild.onclick=poner};
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a],[data-f],.row');if(!b)return;const{a,c,m,f}=b.dataset;
+ if(f){S.f=f;draw();document.querySelector(`[data-f=${f}]`).focus()}
+ else if(!a){ir(c);draw();if(innerWidth<=760)scrollTo(0,0)}
+ else if(a==='volver')history.back();
+ else if(a==='estado')recibo({c});else if(a==='recibo')recibo({m});
+ else if(a==='mov')abrir('mov',m);
+ else if(a==='borrar'){const o=M.get(m);b.disabled=true;try{await col('movs').doc(m).delete();M.delete(m);draw();toast('Movimiento borrado.',()=>put('movs',o))}catch(x){b.disabled=false;toast(fallo(x))}}
+ else abrir(a,c)});
+$('nueva').onclick=()=>abrir('deuda');$('aj').onclick=()=>abrir('ajustes');
+$('q').oninput=e=>{S.q=e.target.value;draw()};
+let ancho=innerWidth>760;addEventListener('resize',()=>{if(ancho!==(ancho=innerWidth>760))draw()});
+
+history.replaceState(null,'');
+try{cargar();ready=true;draw()}catch{$('note').hidden=false;$('note').textContent='No se pueden leer los datos de este celular. Si navegas en modo incógnito, abre la app en una ventana normal.'}
+addEventListener('storage',e=>{if(e.key===K&&!S.form){cargar();draw()}});
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let inst;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);
+$('inst').onclick=async()=>{await inst.prompt();$('inst').hidden=true};
+}</script></body></html>
